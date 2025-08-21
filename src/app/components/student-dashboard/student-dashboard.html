@@ -1,0 +1,154 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Profile</h2>
+        <button *ngIf="!isEditing" class="btn btn-primary" (click)="toggleEdit()">
+          <i class="fas fa-edit me-2"></i>Edit Profile
+        </button>
+        <div *ngIf="isEditing" class="btn-group">
+          <button class="btn btn-success" (click)="onSubmit()" [disabled]="isLoading">
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2"></span>
+            {{ isLoading ? 'Saving...' : 'Save Changes' }}
+          </button>
+          <button class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show">
+        {{ errorMessage }}
+        <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show">
+        {{ successMessage }}
+        <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading && !isEditing" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Loading your profile...</p>
+      </div>
+
+      <!-- View Mode -->
+      <div *ngIf="student && !isEditing && !isLoading" class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Student Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="fw-bold">Roll Number:</label>
+                <p class="form-control-plaintext">{{ student.rollNumber }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="fw-bold">Name:</label>
+                <p class="form-control-plaintext">{{ student.name }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="fw-bold">Email:</label>
+                <p class="form-control-plaintext">{{ student.email }}</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="fw-bold">Phone:</label>
+                <p class="form-control-plaintext">{{ student.phone }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="fw-bold">Course:</label>
+                <p class="form-control-plaintext">{{ student.course }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="fw-bold">Department:</label>
+                <p class="form-control-plaintext">{{ student.department }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Mode -->
+      <div *ngIf="isEditing && student" class="card">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="mb-0">Edit Profile</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="editForm" (ngSubmit)="onSubmit()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Roll Number</label>
+                <input type="text" class="form-control" [value]="student.rollNumber" disabled>
+                <small class="text-muted">Roll number cannot be changed</small>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" [value]="student.email" disabled>
+                <small class="text-muted">Email cannot be changed</small>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Name *</label>
+                <input type="text" class="form-control" formControlName="name"
+                       [class.is-invalid]="editForm.get('name')?.invalid && editForm.get('name')?.touched">
+                <div class="invalid-feedback">
+                  <div *ngIf="editForm.get('name')?.errors?.['required']">Name is required</div>
+                  <div *ngIf="editForm.get('name')?.errors?.['minlength']">Name must be at least 2 characters</div>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Phone *</label>
+                <input type="tel" class="form-control" formControlName="phone"
+                       [class.is-invalid]="editForm.get('phone')?.invalid && editForm.get('phone')?.touched">
+                <div class="invalid-feedback">
+                  <div *ngIf="editForm.get('phone')?.errors?.['required']">Phone is required</div>
+                  <div *ngIf="editForm.get('phone')?.errors?.['pattern']">Please enter a valid 10-digit phone number</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Course *</label>
+                <select class="form-select" formControlName="course"
+                        [class.is-invalid]="editForm.get('course')?.invalid && editForm.get('course')?.touched">
+                  <option value="">Select Course</option>
+                  <option *ngFor="let course of courses" [value]="course">{{ course }}</option>
+                </select>
+                <div class="invalid-feedback">Course is required</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Department *</label>
+                <select class="form-select" formControlName="department"
+                        [class.is-invalid]="editForm.get('department')?.invalid && editForm.get('department')?.touched">
+                  <option value="">Select Department</option>
+                  <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
+                </select>
+                <div class="invalid-feedback">Department is required</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">New Password (leave blank to keep current)</label>
+              <input type="password" class="form-control" formControlName="password"
+                     [class.is-invalid]="editForm.get('password')?.invalid && editForm.get('password')?.touched">
+              <div class="invalid-feedback">
+                <div *ngIf="editForm.get('password')?.errors?.['minlength']">Password must be at least 6 characters</div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
